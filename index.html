@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mekhi — Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #080808;
+      --surface: #111111;
+      --border: #1e1e1e;
+      --text: #f0ece4;
+      --muted: #6b6560;
+      --accent: #c8a96e;
+      --accent-dim: #8a7249;
+      --white: #faf8f4;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CUSTOM CURSOR ── */
+    .cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.08s ease, width 0.2s ease, height 0.2s ease, background 0.2s;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(200,169,110,0.4);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease, width 0.25s ease, height 0.25s ease;
+    }
+    body:hover .cursor { opacity: 1; }
+
+    /* ── GRAIN OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.035;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 56px;
+      mix-blend-mode: normal;
+    }
+    nav::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(8,8,8,0.9) 0%, transparent 100%);
+      z-index: -1;
+      pointer-events: none;
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .nav-links {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      padding: 0 56px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(120px, 22vw, 320px);
+      font-weight: 800;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(200,169,110,0.06);
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+      letter-spacing: -0.02em;
+    }
+    .hero-inner {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-bottom: 80px;
+      padding-top: 140px;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-tag {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+    .hero-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(72px, 12vw, 160px);
+      font-weight: 300;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      opacity: 0;
+      animation: fadeUp 0.9s 0.35s forwards;
+    }
+    .hero-name em {
+      font-style: italic;
+      color: var(--accent);
+    }
+    .hero-sub {
+      margin-top: 36px;
+      font-size: clamp(15px, 1.6vw, 19px);
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.65;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.5s forwards;
+    }
+    .hero-cta {
+      display: flex;
+      gap: 20px;
+      margin-top: 52px;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.65s forwards;
+    }
+    .btn {
+      display: inline-block;
+      padding: 14px 36px;
+      border-radius: 2px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #080808;
+    }
+    .btn-primary:hover {
+      background: var(--white);
+    }
+    .btn-ghost {
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .hero-scroll {
+      padding: 32px 0;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.9s forwards;
+    }
+    .scroll-line {
+      width: 48px;
+      height: 1px;
+      background: var(--accent-dim);
+    }
+    .scroll-text {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: var(--border);
+      margin: 0 56px;
+      width: calc(100% - 112px);
+    }
+
+    /* ── SECTION BASE ── */
+    section {
+      padding: 120px 56px;
+    }
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 64px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 32px;
+      height: 1px;
+      background: var(--accent-dim);
+    }
+
+    /* ── ABOUT ── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .about-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(40px, 5.5vw, 72px);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      color: var(--white);
+      position: sticky;
+      top: 140px;
+    }
+    .about-heading em {
+      display: block;
+      font-style: italic;
+      color: var(--accent);
+    }
+    .about-text p {
+      font-size: clamp(15px, 1.5vw, 18px);
+      line-height: 1.8;
+      color: #a09890;
+      margin-bottom: 28px;
+    }
+    .about-text p:first-child {
+      font-size: clamp(18px, 2vw, 22px);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .about-text strong { color: var(--accent); font-weight: 500; }
+
+    /* ── STATS STRIP ── */
+    .stats {
+      padding: 80px 56px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+    .stat {
+      padding: 40px 32px;
+      border-right: 1px solid var(--border);
+      position: relative;
+    }
+    .stat:last-child { border-right: none; }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(48px, 6vw, 80px);
+      font-weight: 300;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ── ACTIVITIES ── */
+    .activities-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 0;
+    }
+    .activity-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+    .activity-card:hover {
+      border-color: var(--accent-dim);
+    }
+    .activity-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 0;
+      background: var(--accent);
+      transition: height 0.4s ease;
+    }
+    .activity-card:hover::before { height: 100%; }
+    .activity-icon {
+      font-size: 28px;
+      margin-bottom: 24px;
+      display: block;
+    }
+    .org-logo {
+      display: block;
+      margin-bottom: 24px;
+      object-fit: contain;
+    }
+    .org-logo--tsa {
+      height: 52px;
+      width: auto;
+      filter: brightness(0) invert(1) opacity(0.85);
+    }
+    .org-logo--beta {
+      height: 52px;
+      width: auto;
+    }
+    .activity-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--white);
+      margin-bottom: 14px;
+    }
+    .activity-desc {
+      font-size: 0.85rem;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    /* ── VISION ── */
+    .vision {
+      position: relative;
+      overflow: hidden;
+    }
+    .vision-inner {
+      max-width: 900px;
+    }
+    .vision-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(32px, 5vw, 62px);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.25;
+      color: var(--white);
+      margin-bottom: 40px;
+      position: relative;
+      padding-left: 40px;
+    }
+    .vision-quote::before {
+      content: '"';
+      position: absolute;
+      left: 0;
+      top: -10px;
+      font-size: 5em;
+      color: var(--accent);
+      opacity: 0.25;
+      line-height: 1;
+      font-style: normal;
+    }
+    .vision-text {
+      font-size: clamp(15px, 1.5vw, 17px);
+      line-height: 1.85;
+      color: #7a726a;
+      max-width: 640px;
+    }
+    .vision-bg-num {
+      position: absolute;
+      right: 56px;
+      bottom: -40px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(200px, 28vw, 380px);
+      font-weight: 300;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(200,169,110,0.05);
+      pointer-events: none;
+      user-select: none;
+      line-height: 1;
+    }
+
+    /* ── ORIGIN STRIP ── */
+    .origin {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 80px 56px;
+      display: flex;
+      align-items: center;
+      gap: 80px;
+    }
+    .origin-flag {
+      font-size: 64px;
+      flex-shrink: 0;
+    }
+    .origin-content { flex: 1; }
+    .origin-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .origin-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(24px, 3vw, 38px);
+      font-weight: 300;
+      line-height: 1.35;
+      color: var(--text);
+    }
+    .origin-text em { font-style: italic; color: var(--accent); }
+
+    /* ── SUBSCRIBE ── */
+    .subscribe-section {
+      border-top: 1px solid var(--border);
+    }
+    .subscribe-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .subscribe-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(42px, 6vw, 80px);
+      font-weight: 300;
+      line-height: 1;
+      color: var(--white);
+      margin-bottom: 24px;
+    }
+    .subscribe-heading em {
+      font-style: italic;
+      color: var(--accent);
+      display: block;
+    }
+    .subscribe-blurb {
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 320px;
+    }
+
+    /* Toggle */
+    .form-toggle {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 32px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 4px;
+      width: fit-content;
+    }
+    .ftoggle {
+      padding: 9px 24px;
+      border: none;
+      border-radius: 1px;
+      background: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .ftoggle.active {
+      background: var(--accent);
+      color: #080808;
+    }
+
+    /* Form fields */
+    .form-field {
+      margin-bottom: 20px;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .form-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 14px 18px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-input::placeholder { color: #3a3430; }
+    .form-input:focus { border-color: var(--accent-dim); }
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    @media (max-width: 900px) {
+      .subscribe-layout { grid-template-columns: 1fr; gap: 40px; }
+    }
+
+    /* ── TIMELINE ── */
+    .timeline-section {
+      border-top: 1px solid var(--border);
+    }
+    .tl-intro {
+      margin-bottom: 80px;
+    }
+    .tl-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(38px, 5.5vw, 72px);
+      font-weight: 300;
+      line-height: 1.05;
+      color: var(--white);
+      margin-bottom: 16px;
+    }
+    .tl-heading em {
+      font-style: italic;
+      color: var(--accent);
+      display: block;
+    }
+    .tl-sub {
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      max-width: 820px;
+    }
+    .tl-item {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 0 40px;
+      position: relative;
+    }
+    .tl-marker {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 6px;
+    }
+    .tl-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-dim);
+      background: var(--bg);
+      flex-shrink: 0;
+      z-index: 1;
+      transition: border-color 0.3s, background 0.3s;
+    }
+    .tl-dot--active {
+      border-color: var(--accent);
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(200,169,110,0.35);
+    }
+    .tl-dot--locked {
+      border-color: #2a2a2a;
+      background: var(--bg);
+      opacity: 0.4;
+    }
+    .tl-tag--dim {
+      display: inline-block;
+      padding: 6px 14px;
+      border: 1px solid #2a2a2a;
+      border-radius: 2px;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #3a3430;
+    }
+    .tl-line {
+      width: 1px;
+      flex: 1;
+      background: var(--border);
+      margin-top: 6px;
+      min-height: 60px;
+    }
+    .tl-line--fade {
+      background: linear-gradient(to bottom, var(--border), transparent);
+    }
+    .tl-content {
+      padding-bottom: 64px;
+    }
+    .tl-era {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .tl-school {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 18px;
+      letter-spacing: 0.02em;
+    }
+    .tl-school--hidden {
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tl-lock {
+      font-size: 0.9rem;
+      opacity: 0.6;
+    }
+    .tl-text {
+      font-size: 0.9rem;
+      line-height: 1.85;
+      color: #7a726a;
+      margin-bottom: 20px;
+    }
+    .tl-tag {
+      display: inline-block;
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .tl-tag--gold {
+      border-color: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    @media (max-width: 600px) {
+      .timeline { gap: 0; }
+      .tl-item { grid-template-columns: 28px 1fr; gap: 0 20px; }
+    }
+
+    /* ── MODAL ── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8,8,8,0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--accent);
+      max-width: 480px;
+      width: 90%;
+      padding: 56px 48px;
+      position: relative;
+      transform: translateY(24px);
+      transition: transform 0.4s ease;
+      text-align: center;
+    }
+    .modal-backdrop.open .modal-box {
+      transform: translateY(0);
+    }
+    .modal-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1px solid var(--accent-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 28px;
+      font-size: 22px;
+    }
+    .modal-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 300;
+      color: var(--white);
+      margin-bottom: 16px;
+      line-height: 1.1;
+    }
+    .modal-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+    .modal-body {
+      font-size: 0.88rem;
+      line-height: 1.75;
+      color: var(--muted);
+      margin-bottom: 36px;
+    }
+    .modal-close {
+      display: inline-block;
+      padding: 12px 36px;
+      background: var(--accent);
+      color: #080808;
+      border: none;
+      border-radius: 2px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .modal-close:hover { background: var(--white); }
+    .modal-x {
+      position: absolute;
+      top: 20px; right: 20px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px 8px;
+      transition: color 0.2s;
+    }
+    .modal-x:hover { color: var(--accent); }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 64px 56px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .footer-left {}
+    .footer-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 300;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+    .footer-url {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .footer-right {
+      text-align: right;
+    }
+    .footer-copy {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+    .footer-links a {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav, section, .stats, .origin, footer { padding-left: 28px; padding-right: 28px; }
+      .hero { padding-left: 28px; padding-right: 28px; }
+      .about-grid { grid-template-columns: 1fr; gap: 48px; }
+      .about-heading { position: static; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .activities-grid { grid-template-columns: 1fr; }
+      .origin { flex-direction: column; gap: 32px; }
+      footer { flex-direction: column; gap: 32px; align-items: flex-start; }
+      .footer-right { text-align: left; }
+      .footer-links { justify-content: flex-start; }
+      .divider { margin: 0 28px; width: calc(100% - 56px); }
+      .hero-bg-text { font-size: 100px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Nav -->
+  <nav>
+    <div class="nav-logo">Mekhi</div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#activities">Activities</a></li>
+      <li><a href="#story">Story</a></li>
+      <li><a href="#vision">Vision</a></li>
+      <li><a href="#subscribe">Subscribe</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <div class="hero-bg-text">MEKHI</div>
+    <div class="hero-inner">
+      <h1 class="hero-name">Mekhi<em>Archive.</em></h1>
+      <p class="hero-sub">I make stuff. Videos, ideas, whatever I'm into. This is where I put it all.</p>
+      <div class="hero-cta">
+        <a href="#about" class="btn btn-primary">Read My Story</a>
+        <a href="#vision" class="btn btn-ghost">My Vision</a>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      <span class="scroll-text">Scroll to explore</span>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about">
+    <div class="section-label">About Me</div>
+    <div class="about-grid">
+      <div class="about-heading reveal">
+        yeah i'm<br>only<br><em>sixteen.</em>
+      </div>
+      <div class="about-text">
+        <p class="reveal">I'm Mekhi. Been making YouTube videos for a while. Started with a faceless channel where nobody knew it was me. Now I'm actually showing up. This site is my base of operations.</p>
+        <p class="reveal">I'm the youngest of four: three older brothers and a sister. I love them, but none of them had the same drive I do. I don't mean that in a bad way, it's just true. I've always been the odd one out. I kind of like it.</p>
+        <p class="reveal">My whole family is from <strong>New York</strong>, but I was born in <strong>Georgia</strong>. Literally just me. That's shaped how I think about a lot of things.</p>
+        <p class="reveal">I took 9th grade classes in 8th grade so I could start high school as a sophomore. I've been in the <strong>Talented and Gifted</strong> program since kindergarten. School isn't hard for me. It's just always been that way.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Activities -->
+  <section id="activities">
+    <div class="section-label">What I Do</div>
+    <div class="activities-grid">
+      <div class="activity-card reveal">
+        <img src="https://tsaweb.org/ResourcePackages/Bootstrap5/assets/dist/img/TSA_logo.png" alt="Technology Student Association" class="org-logo org-logo--tsa"/>
+        <div class="activity-title">Technology Student Association</div>
+        <div class="activity-desc">TSA is genuinely fun. Competitions, problem-solving, working with people who actually care about building things.</div>
+      </div>
+      <div class="activity-card reveal">
+        <span class="activity-icon">🤖</span>
+        <div class="activity-title">Robotics</div>
+        <div class="activity-desc">Engineering, code, and building things that actually move. Robotics is where a lot of it clicks together.</div>
+      </div>
+      <div class="activity-card reveal">
+        <img src="https://www.betaclub.org/wp-content/uploads/2023/06/logo-1.png" alt="National Beta Club" class="org-logo org-logo--beta"/>
+        <div class="activity-title">National Beta Club</div>
+        <div class="activity-desc">Academic and leadership stuff. I take it seriously. It's one of those things that matters more than people realize.</div>
+      </div>
+      <div class="activity-card reveal">
+        <span class="activity-icon">📸</span>
+        <div class="activity-title">Yearbook Editor</div>
+        <div class="activity-desc">Someone's gotta document everything. I like that it's me. I notice things other people walk past.</div>
+      </div>
+      <div class="activity-card reveal">
+        <span class="activity-icon">🎨</span>
+        <div class="activity-title">Art Club</div>
+        <div class="activity-desc">I just like making things. Art club is low-pressure and I can actually think in there.</div>
+      </div>
+      <div class="activity-card reveal">
+        <span class="activity-icon">🍳</span>
+        <div class="activity-title">Cooking Club</div>
+        <div class="activity-desc">Underrated skill. The food is also good. That's really it.</div>
+      </div>
+      <div class="activity-card reveal">
+        <span class="activity-icon">🎥</span>
+        <div class="activity-title">Content Creation</div>
+        <div class="activity-desc">Been doing this for years. Faceless at first, now actually showing my face. Still figuring out what it becomes.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vision -->
+  <section id="vision" class="vision">
+    <div class="vision-inner">
+      <div class="section-label">My Vision</div>
+      <div class="vision-quote reveal">I don't want to die as your average guy.</div>
+      <p class="vision-text reveal">I want to make a difference. Leave my mark on the universe. Not just my city, not just my school, not just my generation. The channel, the site, whatever comes next, it's all me figuring it out in public. You'll see the stuff that works and the stuff that doesn't. I'm not trying to have all the answers. I just know I want to build something real, and I'm going to keep going until I do.</p>
+    </div>
+    <div class="vision-bg-num">16</div>
+  </section>
+
+  <!-- Timeline -->
+  <section id="story" class="timeline-section">
+    <div class="section-label">The Story</div>
+    <div class="tl-intro reveal">
+      <h2 class="tl-heading">It wasn't always<br><em>like this.</em></h2>
+    </div>
+
+    <div class="timeline">
+
+      <!-- Chapter 1 -->
+      <div class="tl-item reveal">
+        <div class="tl-marker">
+          <div class="tl-dot"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-content">
+          <div class="tl-era">Early Years — Union City, Georgia</div>
+          <h3 class="tl-school">Oakley Elementary School</h3>
+          <p class="tl-text">Youngest in the family, with heavy discipline at home. Outside of school I was going down the wrong path: stealing, making bad decisions. The kind of stuff that follows you if you let it. But step inside a classroom and it was a completely different person. Trophies, certifications, recognition. Two versions of the same kid.</p>
+          <div class="tl-tag">TAG — Talented &amp; Gifted since Kindergarten</div>
+        </div>
+      </div>
+
+      <!-- Chapter 2 -->
+      <div class="tl-item reveal">
+        <div class="tl-marker">
+          <div class="tl-dot"></div>
+          <div class="tl-line"></div>
+        </div>
+        <div class="tl-content">
+          <div class="tl-era">Middle School — College Park, Georgia</div>
+          <h3 class="tl-school">Roland E. McNair Middle School</h3>
+          <p class="tl-text">This chapter is complicated. My mom worked at the school. I knew the admins, the principal, everyone. And I abused that. Used my connections to get away with things, acted like it made me untouchable. It made people dislike me, and honestly, looking back, they were right to. Hard lesson about the difference between having access and actually earning respect.</p>
+          <div class="tl-tag">Where I learned what not to be</div>
+        </div>
+      </div>
+
+      <!-- Chapter 3 -->
+      <div class="tl-item reveal">
+        <div class="tl-marker">
+          <div class="tl-dot tl-dot--active"></div>
+          <div class="tl-line tl-line--fade"></div>
+        </div>
+        <div class="tl-content">
+          <div class="tl-era">High School — Present</div>
+          <h3 class="tl-school tl-school--hidden">
+            <span class="tl-lock">🔒</span> [Undisclosed]
+          </h3>
+          <p class="tl-text">This is where it all changed. I stopped coasting on connections and started building something real. Beta Club, TSA, Robotics, Yearbook Editor, skipping a grade, stepping in front of a camera. The discipline that used to feel like a weight started making sense. Name reveal when I graduate.</p>
+          <div class="tl-tag tl-tag--gold">In progress — check back later</div>
+        </div>
+      </div>
+
+      <!-- Chapter 4 -->
+      <div class="tl-item reveal">
+        <div class="tl-marker">
+          <div class="tl-dot tl-dot--locked"></div>
+        </div>
+        <div class="tl-content">
+          <div class="tl-era">College — What's Next</div>
+          <h3 class="tl-school tl-school--hidden">
+            <span class="tl-lock">🔒</span> [Undisclosed]
+          </h3>
+          <p class="tl-text">No one in my family has ever finished college. I want to be the first. The goal is <strong>Georgia Institute of Technology</strong>, or somewhere that matches that level. This chapter hasn't started yet, but it's already decided.</p>
+          <div class="tl-tag tl-tag--dim">Coming soon</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Subscribe -->
+  <section id="subscribe" class="subscribe-section">
+    <div class="subscribe-inner reveal">
+      <div class="section-label">Stay in the loop</div>
+      <div class="subscribe-layout">
+        <div class="subscribe-left">
+          <h2 class="subscribe-heading">join the<br><em>list.</em></h2>
+          <p class="subscribe-blurb">When I drop something new, a video, a project, whatever, you'll hear about it first. No spam. Just real updates when they actually happen.</p>
+        </div>
+        <div class="subscribe-right">
+          <!-- Toggle -->
+          <div class="form-toggle">
+            <button type="button" class="ftoggle active" id="btn-sub" onclick="setMode('subscribe')">Subscribe</button>
+            <button type="button" class="ftoggle" id="btn-unsub" onclick="setMode('unsubscribe')">Unsubscribe</button>
+          </div>
+
+          <form action="https://ml.kundenserver.de/cgi-bin/mailinglist.cgi" method="POST" target="_blank" id="ml-form">
+            <!-- Hidden fields — required by the mailing list provider -->
+            <input type="hidden" name="subscribe_r"        id="mode-input" value="subscribe">
+            <input type="hidden" name="FBMLNAME"           value="mailing@mekhiarchive.com">
+            <input type="hidden" name="FBLANG"             value="en">
+            <input type="hidden" name="FBURLERROR_L"       value="https://ml.kundenserver.de/mailinglist/error.en.html">
+            <input type="hidden" name="FBURLSUBSCRIBE_L"   value="https://ml.kundenserver.de/mailinglist/subscribe.en.html">
+            <input type="hidden" name="FBURLUNSUBSCRIBE_L" value="https://ml.kundenserver.de/mailinglist/unsubscribe.en.html">
+            <input type="hidden" name="FBURLINVALID_L"     value="https://ml.kundenserver.de/mailinglist/invalid.en.html">
+
+            <div class="form-field">
+              <label class="form-label">email address</label>
+              <input class="form-input" maxlength="51" name="mailaccount_r" type="email" placeholder="you@example.com" required>
+            </div>
+            <div class="form-field">
+              <label class="form-label">confirm email</label>
+              <input class="form-input" maxlength="51" name="mailaccount2_r" type="email" placeholder="same again" required>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary form-submit" id="submit-label">Subscribe</button>
+              <button type="reset" class="btn btn-ghost">Clear</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title-text">
+    <div class="modal-box">
+      <button class="modal-x" onclick="closeModal()" aria-label="Close">✕</button>
+      <div class="modal-icon" id="modal-icon">✓</div>
+      <h2 class="modal-title" id="modal-title-text">you're <em>in.</em></h2>
+      <p class="modal-body" id="modal-body">
+        check your inbox to confirm — then you're officially on the list. I'll hit you up when something worth sharing drops.
+      </p>
+      <button class="modal-close" onclick="closeModal()">got it</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-left">
+      <div class="footer-name">Mekhi</div>
+      <div class="footer-url">mekhiarchive.com</div>
+    </div>
+    <div class="footer-right">
+      <div class="footer-copy">© 2025 Mekhi. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="#">YouTube</a>
+        <a href="#">Instagram</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top  = my + 'px';
+    });
+
+    (function animRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) *.12;
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(animRing);
+    })();
+
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.width = '18px';
+        cursor.style.height = '18px';
+        cursor.style.background = '#fff';
+        ring.style.width = '52px';
+        ring.style.height = '52px';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.width = '10px';
+        cursor.style.height = '10px';
+        cursor.style.background = 'var(--accent)';
+        ring.style.width = '36px';
+        ring.style.height = '36px';
+      });
+    });
+
+    // Modal logic
+    const modal = document.getElementById('confirm-modal');
+
+    function openModal(mode) {
+      const isUnsub = mode === 'unsubscribe';
+      document.getElementById('modal-icon').textContent   = isUnsub ? '↗' : '✓';
+      document.getElementById('modal-title-text').innerHTML = isUnsub
+        ? "you're <em>out.</em>"
+        : "you're <em>in.</em>";
+      document.getElementById('modal-body').textContent = isUnsub
+        ? "You've been removed from the list. No hard feelings — the door's always open if you want back."
+        : "Check your inbox to confirm — then you're officially on the list. I'll hit you up when something worth sharing drops.";
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Close on backdrop click
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+    // Close on Escape
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    // Intercept form submit — show modal, let form still post in new tab
+    document.getElementById('ml-form').addEventListener('submit', function(e) {
+      const email  = this.querySelector('[name="mailaccount_r"]').value.trim();
+      const email2 = this.querySelector('[name="mailaccount2_r"]').value.trim();
+      if (!email || email !== email2) return; // let browser validation handle it
+      const mode = document.getElementById('mode-input').value;
+      // Small delay so the new tab opens first, then modal shows
+      setTimeout(() => openModal(mode), 120);
+    });
+
+    // Mailing list mode toggle
+    function setMode(mode) {
+      document.getElementById('mode-input').value = mode;
+      document.getElementById('submit-label').textContent = mode === 'subscribe' ? 'Subscribe' : 'Unsubscribe';
+      document.getElementById('btn-sub').classList.toggle('active', mode === 'subscribe');
+      document.getElementById('btn-unsub').classList.toggle('active', mode === 'unsubscribe');
+    }
+
+    // Re-run cursor hover for form elements
+    document.querySelectorAll('.ftoggle, .form-input, input[type=submit], input[type=reset]').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.width = '18px'; cursor.style.height = '18px';
+        cursor.style.background = '#fff';
+        ring.style.width = '52px'; ring.style.height = '52px';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.width = '10px'; cursor.style.height = '10px';
+        cursor.style.background = 'var(--accent)';
+        ring.style.width = '36px'; ring.style.height = '36px';
+      });
+    });
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+
+    // Parallax hero bg text
+    const heroBg = document.querySelector('.hero-bg-text');
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (heroBg) heroBg.style.transform = `translate(-50%, calc(-50% + ${y * 0.3}px))`;
+    });
+  </script>
+</body>
+</html>
